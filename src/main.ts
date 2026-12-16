@@ -1,5 +1,6 @@
 import './style.css'
 import type { Anime } from './types/anime'
+import { createAnimeCard } from './components/animeCard'
 
 // Temporary mock data for testing the Anime interface
 // Will be replaced with MyAnimeList API data later
@@ -8,7 +9,7 @@ const anime: Anime = {
     id: 0,
     title: "The Disastrous Life of Saiki K.",
     image: "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Foriginal%2Ftpym31HVeQgenaubvCxkMF3kFHy.jpg&f=1&nofb=1&ipt=138722a47e0e14aec687dd233459f93b9dc0d4c370e50b419bc5dcf881115b9c&ipo=images",
-    score: 8.3,
+    score: 8.41,
     episodes: 146
 }
 
@@ -35,11 +36,7 @@ if (app) {
             <!-- TRENDING ANIME -->
             <section class="trending-section">
             <h2>Trending Anime</h2>
-                <div class="anime-grid">
-                <article class="anime-card"></article> 
-                <article class="anime-card"></article> 
-                <article class="anime-card"></article> 
-                </div>
+                <div class="anime-grid"></div>
             </section>
 
             <!-- WATCHLIST -->
@@ -85,4 +82,10 @@ if (app) {
         <button> AI </button>
         </nav>
     `
+    const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
+
+    if (animeGrid) {
+        const animeCard = createAnimeCard(anime);
+        animeGrid.appendChild(animeCard)
+    }
 }
