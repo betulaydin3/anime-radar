@@ -5,3 +5,7 @@ export interface Anime {
     score: number | null;
     episodes: number | null;
 }
+
+export interface WatchlistAnime extends Anime {
+    episodesWatched: number;
+}
