@@ -1,4 +1,18 @@
 import './style.css'
+import type { Anime } from './types/anime'
+
+// Temporary mock data for testing the Anime interface
+// Will be replaced with MyAnimeList API data later
+
+const anime: Anime = {
+    id: 0,
+    title: "The Disastrous Life of Saiki K.",
+    image: "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Foriginal%2Ftpym31HVeQgenaubvCxkMF3kFHy.jpg&f=1&nofb=1&ipt=138722a47e0e14aec687dd233459f93b9dc0d4c370e50b419bc5dcf881115b9c&ipo=images",
+    score: 8.3,
+    episodes: 146
+}
+
+console.log(anime);
 
 const app = document.querySelector<HTMLDivElement>('#app')
 
