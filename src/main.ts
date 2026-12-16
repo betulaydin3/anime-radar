@@ -1,19 +1,8 @@
 import './style.css'
-import type { Anime } from './types/anime'
 import { createAnimeCard } from './components/animeCard'
-
-// Temporary mock data for testing the Anime interface
-// Will be replaced with MyAnimeList API data later
-
-const anime: Anime = {
-    id: 0,
-    title: "The Disastrous Life of Saiki K.",
-    image: "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Foriginal%2Ftpym31HVeQgenaubvCxkMF3kFHy.jpg&f=1&nofb=1&ipt=138722a47e0e14aec687dd233459f93b9dc0d4c370e50b419bc5dcf881115b9c&ipo=images",
-    score: 8.41,
-    episodes: 146
-}
-
-console.log(anime);
+import { mockAnime } from './data/mockAnime'
+import { createWatchlistCard } from './components/watchlistCard'
+import { mockWatchlist } from './data/mockWatchlist'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 
@@ -84,8 +73,26 @@ if (app) {
     `
     const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
 
+
     if (animeGrid) {
-        const animeCard = createAnimeCard(anime);
-        animeGrid.appendChild(animeCard)
+
+        mockAnime.forEach((anime) => {
+            const animeCard = createAnimeCard(anime);
+            animeGrid.appendChild(animeCard);
+        })
     }
+
+
+    const watchlistContainer = document.querySelector<HTMLDivElement>(".watchlist-container")
+
+    if (watchlistContainer) {
+        if (mockWatchlist.length < 1) {
+            watchlistContainer.textContent = "Your watchlist is empty"
+        }
+        mockWatchlist.forEach((anime) => {
+            const watchlistCard = createWatchlistCard(anime);
+            watchlistContainer.appendChild(watchlistCard)
+        })
+    }
+
 }
