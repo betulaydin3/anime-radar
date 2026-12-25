@@ -74,9 +74,13 @@ if (app) {
 
     async function loadPopularAnime(animeGrid: HTMLDivElement): Promise<void> {
         animeGrid.textContent = "Loading anime... "
+        let errorMessage = "Could not load popular anime"
         try {
             const response = await fetch('/api/anime/popular')
             if (!response.ok) {
+                if (response.status === 429){
+                    errorMessage = "Too many requests"
+                }
                 throw new Error(`fetch popular anime's request failed: ${response.status}`)
             }
             const popularAnime: Anime[] = await response.json()
@@ -90,7 +94,7 @@ if (app) {
             })
         } catch (error) {
             console.error(error)
-            animeGrid.textContent = "Could not load popular anime";
+            animeGrid.textContent = errorMessage
             const button = document.createElement('button')
             button.className = 'try-btn'
             button.textContent = "Try Again"

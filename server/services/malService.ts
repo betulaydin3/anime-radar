@@ -71,7 +71,6 @@ return animeList
 }
 
 export async function getPopularAnime(): Promise<Anime[]> {
-
     const params = new URLSearchParams({
         ranking_type: "bypopularity",
         limit: "20"

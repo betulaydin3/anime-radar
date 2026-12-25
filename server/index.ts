@@ -1,9 +1,9 @@
 import { createServer } from 'node:http'
-import { getPopularAnime } from './services/malService.ts'
+import { getPopularAnime, MalError } from './services/malService.ts'
 
 const PORT = 3000
 
-const server = createServer(async(req, res) => {
+const server = createServer(async (req, res) => {
 
     console.log(req.method, req.url)
 
@@ -23,10 +23,18 @@ const server = createServer(async(req, res) => {
             res.end(JSON.stringify(popularAnime));
         } catch (error) {
             console.error(error)
-            res.statusCode = 500
-            res.end(JSON.stringify({
-            error: "Could not load popular anime"
-        }))
+            if (error instanceof MalError && error.status === 429) {
+                res.statusCode = 429
+                res.end(JSON.stringify({
+                    error: "Too many requests"
+                }))
+            } else {
+                res.statusCode = 500
+                res.end(JSON.stringify({
+                    error: "Could not load popular anime"
+                }))
+            }
+
         }
     }
     else {
