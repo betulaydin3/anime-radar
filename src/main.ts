@@ -112,15 +112,24 @@ if (app) {
         loadAnime(animeGrid, '/api/anime/popular')
 
         if (searchInput && searchButton) {
-            searchButton.addEventListener('click', () => {
-                const query = searchInput.value
-                if (!query) {
-                    loadAnime(animeGrid, `/api/anime/popular`)
+            let timer: number | undefined
 
+            const runSearch = () => {
+                clearTimeout(timer)
+                const query = searchInput.value.trim()
+                if (!query) {
+                    loadAnime(animeGrid, '/api/anime/popular')
+                } else if (query.length < 3) {
+                    animeGrid.textContent = "Type at least 3 letters"
                 } else {
                     loadAnime(animeGrid, `/api/anime/search?q=${encodeURIComponent(query)}`)
-
                 }
+            }
+            searchButton.addEventListener('click', runSearch)
+
+            searchInput.addEventListener('input', () => {
+                clearTimeout(timer)
+                timer = window.setTimeout(runSearch, 500)
             })
         }
     }
