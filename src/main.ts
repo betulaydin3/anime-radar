@@ -71,18 +71,21 @@ if (app) {
         <button> AI </button>
         </nav>
     `
-    const response = await fetch('/api/anime/popular')
-    const popularAnime: Anime[] = await response.json()
-    const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
 
-
-    if (animeGrid) {
+    async function loadPopularAnime(animeGrid: HTMLDivElement): Promise<void> {
+        animeGrid.textContent = "Loading anime... "
+        const response = await fetch('/api/anime/popular')
+        const popularAnime: Anime[] = await response.json()
+        animeGrid.textContent = ""
         popularAnime.forEach((anime) => {
             const animeCard = createAnimeCard(anime);
             animeGrid.appendChild(animeCard);
         })
     }
-
+    const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
+    if (animeGrid) {
+        loadPopularAnime(animeGrid);
+    }
 
     const watchlistContainer = document.querySelector<HTMLDivElement>(".watchlist-container")
 
