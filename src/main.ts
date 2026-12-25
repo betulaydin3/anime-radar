@@ -1,8 +1,8 @@
 import './style.css'
 import { createAnimeCard } from './components/animeCard'
-import { mockAnime } from './data/mockAnime'
 import { createWatchlistCard } from './components/watchlistCard'
 import { mockWatchlist } from './data/mockWatchlist'
+import type { Anime } from './types/anime'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 
@@ -71,12 +71,13 @@ if (app) {
         <button> AI </button>
         </nav>
     `
+    const response = await fetch('/api/anime/popular')
+    const popularAnime: Anime[] = await response.json()
     const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
 
 
     if (animeGrid) {
-
-        mockAnime.forEach((anime) => {
+        popularAnime.forEach((anime) => {
             const animeCard = createAnimeCard(anime);
             animeGrid.appendChild(animeCard);
         })
@@ -94,5 +95,4 @@ if (app) {
             watchlistContainer.appendChild(watchlistCard)
         })
     }
-
 }
