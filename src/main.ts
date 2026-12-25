@@ -74,13 +74,28 @@ if (app) {
 
     async function loadPopularAnime(animeGrid: HTMLDivElement): Promise<void> {
         animeGrid.textContent = "Loading anime... "
-        const response = await fetch('/api/anime/popular')
-        const popularAnime: Anime[] = await response.json()
-        animeGrid.textContent = ""
-        popularAnime.forEach((anime) => {
-            const animeCard = createAnimeCard(anime);
-            animeGrid.appendChild(animeCard);
-        })
+        try {
+            const response = await fetch('/api/anime/popular')
+            if (!response.ok) {
+                throw new Error(`fetch popular anime's request failed: ${response.status}`)
+            }
+            const popularAnime: Anime[] = await response.json()
+            animeGrid.textContent = ""
+            popularAnime.forEach((anime) => {
+                const animeCard = createAnimeCard(anime);
+                animeGrid.appendChild(animeCard);
+            })
+        } catch (error) {
+            console.error(error)
+            animeGrid.textContent = "Could not load popular anime";
+            const button = document.createElement('button')
+            button.className = 'try-btn'
+            button.textContent = "Try Again"
+            animeGrid.appendChild(button)
+            button.addEventListener('click', () => {
+                loadPopularAnime(animeGrid);
+            })
+        }
     }
     const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
     if (animeGrid) {
