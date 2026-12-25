@@ -1,11 +1,13 @@
 import { createServer } from 'node:http'
 import { getPopularAnime, MalError } from './services/malService.ts'
-
+import { searchAnime } from './services/malService.ts'
 const PORT = 3000
 
 const server = createServer(async (req, res) => {
 
     console.log(req.method, req.url)
+
+    const url = new URL(req.url ?? "/", "http://localhost")
 
     res.setHeader('Content-Type', 'application/json')
 
@@ -35,6 +37,32 @@ const server = createServer(async (req, res) => {
                 }))
             }
 
+        }
+    }
+    else if (req.method === "GET" && url.pathname === "/api/anime/search") {
+        const query = url.searchParams.get("q");
+        if (!query) {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ error: "Missing search query" }))
+        } else {
+            try {
+                const searchedAnime = await searchAnime(query)
+                res.statusCode = 200
+                res.end(JSON.stringify(searchedAnime));
+            } catch (error) {
+                console.error(error)
+                if (error instanceof MalError && error.status === 429) {
+                    res.statusCode = 429
+                    res.end(JSON.stringify({
+                        error: "Too many requests"
+                    }))
+                } else {
+                    res.statusCode = 500
+                    res.end(JSON.stringify({
+                        error: "Could not load anime"
+                    }))
+                }
+            }
         }
     }
     else {
