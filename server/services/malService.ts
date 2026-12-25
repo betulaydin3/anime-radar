@@ -63,11 +63,11 @@ export async function getMalAnimeList(
 
     const suitableItems = result.data.filter((item) => {
         return item.node.rating !== undefined && allowedRatings.includes(item.node.rating);
-})
-const animeList = suitableItems.map((item) => {
-    return mapMalAnime(item.node)
-})
-return animeList
+    })
+    const animeList = suitableItems.map((item) => {
+        return mapMalAnime(item.node)
+    })
+    return animeList
 }
 
 export async function getPopularAnime(): Promise<Anime[]> {
@@ -77,5 +77,14 @@ export async function getPopularAnime(): Promise<Anime[]> {
     })
 
     const result = await getMalAnimeList("anime/ranking", params);
+    return result;
+}
+
+export async function searchAnime(query: string): Promise<Anime[]> {
+    const params = new URLSearchParams({
+        q: query,
+        limit: "20"
+    })
+    const result = await getMalAnimeList("anime", params);
     return result;
 }
