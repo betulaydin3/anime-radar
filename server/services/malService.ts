@@ -2,6 +2,15 @@ import type { Anime } from '../../src/types/anime.ts'
 import { isMalAnimeResponse } from '../validators/malValidator.ts'
 import { mapMalAnime } from '../mappers/malMapper.ts'
 
+export class MalError extends Error {
+    status: number
+
+    constructor(message: string, status: number) {
+        super(message)
+        this.status = status
+    }
+}
+
 const MAL_BASE_URL = "https://api.myanimelist.net/v2/"
 
 export async function requestMal(
@@ -27,7 +36,7 @@ export async function requestMal(
     })
 
     if (!response.ok) {
-        throw new Error(`MAL request failed: ${response.status}`)
+        throw new MalError(`MAL request failed: ${response.status}`, response.status)
     }
     return await response.json()
 }
