@@ -81,6 +81,9 @@ if (app) {
             }
             const popularAnime: Anime[] = await response.json()
             animeGrid.textContent = ""
+            if(popularAnime.length < 1){
+                animeGrid.textContent = "No popular anime found"
+            }
             popularAnime.forEach((anime) => {
                 const animeCard = createAnimeCard(anime);
                 animeGrid.appendChild(animeCard);
