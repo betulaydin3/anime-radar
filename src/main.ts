@@ -114,7 +114,13 @@ if (app) {
         if (searchInput && searchButton) {
             searchButton.addEventListener('click', () => {
                 const query = searchInput.value
-                loadAnime(animeGrid, `/api/anime/search?q=${encodeURIComponent(query)}`)
+                if (!query) {
+                    loadAnime(animeGrid, `/api/anime/popular`)
+
+                } else {
+                    loadAnime(animeGrid, `/api/anime/search?q=${encodeURIComponent(query)}`)
+
+                }
             })
         }
     }
