@@ -71,26 +71,25 @@ if (app) {
         <button> AI </button>
         </nav>
     `
-
-    async function loadPopularAnime(animeGrid: HTMLDivElement): Promise<void> {
-        animeGrid.textContent = "Loading anime... "
-        let errorMessage = "Could not load popular anime"
+    async function loadAnime(animeGrid: HTMLDivElement, url: string): Promise<void> {
+        animeGrid.textContent = "Loading anime..."
+        let errorMessage = "Could not load anime"
         try {
-            const response = await fetch('/api/anime/popular')
+            const response = await fetch(url)
             if (!response.ok) {
-                if (response.status === 429){
+                if (response.status === 429) {
                     errorMessage = "Too many requests"
                 }
-                throw new Error(`fetch popular anime's request failed: ${response.status}`)
+                throw new Error(`Anime request failed: ${response.status}`)
             }
-            const popularAnime: Anime[] = await response.json()
+            const animeList: Anime[] = await response.json()
             animeGrid.textContent = ""
-            if(popularAnime.length < 1){
-                animeGrid.textContent = "No popular anime found"
+            if (animeList.length < 1) {
+                animeGrid.textContent = "No anime found"
             }
-            popularAnime.forEach((anime) => {
-                const animeCard = createAnimeCard(anime);
-                animeGrid.appendChild(animeCard);
+            animeList.forEach((anime) => {
+                const animeCard = createAnimeCard(anime)
+                animeGrid.appendChild(animeCard)
             })
         } catch (error) {
             console.error(error)
@@ -100,15 +99,25 @@ if (app) {
             button.textContent = "Try Again"
             animeGrid.appendChild(button)
             button.addEventListener('click', () => {
-                loadPopularAnime(animeGrid);
+                loadAnime(animeGrid, url)
             })
         }
     }
-    const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
-    if (animeGrid) {
-        loadPopularAnime(animeGrid);
-    }
 
+    const animeGrid = document.querySelector<HTMLDivElement>('.anime-grid')
+    const searchInput = document.querySelector<HTMLInputElement>('.search-container input')
+    const searchButton = document.querySelector<HTMLButtonElement>('.search-container button')
+
+    if (animeGrid) {
+        loadAnime(animeGrid, '/api/anime/popular')
+
+        if (searchInput && searchButton) {
+            searchButton.addEventListener('click', () => {
+                const query = searchInput.value
+                loadAnime(animeGrid, `/api/anime/search?q=${encodeURIComponent(query)}`)
+            })
+        }
+    }
     const watchlistContainer = document.querySelector<HTMLDivElement>(".watchlist-container")
 
     if (watchlistContainer) {
