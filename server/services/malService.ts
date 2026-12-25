@@ -60,3 +60,14 @@ const animeList = suitableItems.map((item) => {
 })
 return animeList
 }
+
+export async function getPopularAnime(): Promise<Anime[]> {
+
+    const params = new URLSearchParams({
+        ranking_type: "bypopularity",
+        limit: "20"
+    })
+
+    const result = await getMalAnimeList("anime/ranking", params);
+    return result;
+}
