@@ -50,7 +50,7 @@ export async function getMalAnimeList(
 
     requestParams.set(
         "fields",
-        "id,title,main_picture,mean,num_episodes,rating"
+        "id,title,main_picture,mean,num_episodes,rating,genres"
     )
 
     const result = await requestMal(endpoint, requestParams)

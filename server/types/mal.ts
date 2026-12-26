@@ -10,6 +10,7 @@ export interface MalAnime {
     mean?: number;
     num_episodes?: number;
     rating?: string;
+    genres?: MalGenre[];
 }
 
 export interface MalAnimeListItem {
@@ -18,4 +19,9 @@ export interface MalAnimeListItem {
 
 export interface MalAnimeResponse {
     data: MalAnimeListItem[]
+}
+
+export interface MalGenre {
+    id: number
+    name: string
 }

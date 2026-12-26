@@ -4,6 +4,7 @@ export interface Anime {
     image: string | null;
     score: number | null;
     episodes: number | null;
+    genres: string[];
 }
 
 export interface WatchlistAnime extends Anime {
