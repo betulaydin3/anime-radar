@@ -8,6 +8,7 @@ export function mapMalAnime(anime: MalAnime): Anime {
         title: anime.title,
         image: anime.main_picture?.medium ?? null,
         score: anime.mean ?? null,
-        episodes: anime.num_episodes ?? null
+        episodes: anime.num_episodes ?? null,
+        genres: anime.genres?.map((genres) => genres.name) ?? []
     }
 }

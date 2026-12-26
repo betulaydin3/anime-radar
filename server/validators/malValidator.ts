@@ -1,4 +1,4 @@
-import type { MalPicture, MalAnime, MalAnimeResponse } from '../types/mal.ts'
+import type { MalPicture, MalAnime, MalAnimeResponse, MalGenre } from '../types/mal.ts'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return (
@@ -15,6 +15,14 @@ function isMalPicture(value: unknown): value is MalPicture {
     } return (
         typeof value.medium === "string" &&
         typeof value.large === "string"
+    )
+}
+
+function isMalGenre(value: unknown): value is MalGenre {
+    return (
+        isRecord(value) &&
+        typeof value.id === "number" &&
+        typeof value.name === "string"
     )
 }
 
@@ -53,6 +61,12 @@ function isMalAnime(value: unknown): value is MalAnime {
     if (
         value.num_episodes !== undefined &&
         typeof value.num_episodes !== "number"
+    ) {
+        return false
+    }
+    if (
+        value.genres !== undefined &&
+        !(Array.isArray(value.genres) && value.genres.every(isMalGenre))
     ) {
         return false
     }
