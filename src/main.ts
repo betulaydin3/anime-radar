@@ -20,8 +20,16 @@ if (app) {
             <div class="search-container">
             <input type="search" placeholder="Search anime..." aria-label="Search anime">
             <button type="button">Search</button>
+            
+            <select aria-label="Filter by genre">
+            <option value="">All genres</option>
+            <option value="Action">Action</option>
+            <option value="Drama">Drama</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Romance">Romance</option>
+            </select>
             </div>
-
+            
             <!-- TRENDING ANIME -->
             <section class="trending-section">
             <h2>Trending Anime</h2>
@@ -71,6 +79,24 @@ if (app) {
         <button> AI </button>
         </nav>
     `
+
+    let allAnime: Anime[] = []
+    const genreSelect = document.querySelector<HTMLSelectElement>('.search-container select')
+
+    function renderAnime(animeGrid: HTMLDivElement): void {
+        const genre = genreSelect?.value ?? ""
+        const visibleAnime = allAnime.filter((anime) => {
+            return genre === "" || anime.genres.includes(genre);
+        })
+
+        animeGrid.textContent = ""
+        if (visibleAnime.length < 1) {
+            animeGrid.textContent = "No anime found"
+        }
+        visibleAnime.forEach((anime) => {
+            animeGrid.appendChild(createAnimeCard(anime))
+        })
+    }
     async function loadAnime(animeGrid: HTMLDivElement, url: string): Promise<void> {
         animeGrid.textContent = "Loading anime..."
         let errorMessage = "Could not load anime"
@@ -82,15 +108,8 @@ if (app) {
                 }
                 throw new Error(`Anime request failed: ${response.status}`)
             }
-            const animeList: Anime[] = await response.json()
-            animeGrid.textContent = ""
-            if (animeList.length < 1) {
-                animeGrid.textContent = "No anime found"
-            }
-            animeList.forEach((anime) => {
-                const animeCard = createAnimeCard(anime)
-                animeGrid.appendChild(animeCard)
-            })
+            allAnime = await response.json()
+            renderAnime(animeGrid)
         } catch (error) {
             console.error(error)
             animeGrid.textContent = errorMessage
@@ -109,6 +128,7 @@ if (app) {
     const searchButton = document.querySelector<HTMLButtonElement>('.search-container button')
 
     if (animeGrid) {
+        genreSelect?.addEventListener('change', () => renderAnime(animeGrid))
         loadAnime(animeGrid, '/api/anime/popular')
 
         if (searchInput && searchButton) {
