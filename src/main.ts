@@ -23,13 +23,9 @@ if (app) {
             
             <select aria-label="Filter by genre">
             <option value="">All genres</option>
-            <option value="Action">Action</option>
-            <option value="Drama">Drama</option>
-            <option value="Comedy">Comedy</option>
-            <option value="Romance">Romance</option>
             </select>
             </div>
-            
+
             <!-- TRENDING ANIME -->
             <section class="trending-section">
             <h2>Trending Anime</h2>
@@ -83,6 +79,27 @@ if (app) {
     let allAnime: Anime[] = []
     const genreSelect = document.querySelector<HTMLSelectElement>('.search-container select')
 
+    function fillGenres(): void {
+        if (!genreSelect) {
+            return
+        }
+        const chosen = genreSelect.value
+        const allGenres = allAnime.flatMap((anime) => anime.genres)
+        const uniqueGenres = [...new Set(allGenres)].sort()
+
+        genreSelect.length = 1
+        uniqueGenres.forEach((genre) => {
+            const option = document.createElement("option");
+            option.value = genre;
+            option.textContent = genre
+            genreSelect.appendChild(option)
+        })
+
+        if (uniqueGenres.includes(chosen)) {
+            genreSelect.value = chosen
+        }
+    }
+
     function renderAnime(animeGrid: HTMLDivElement): void {
         const genre = genreSelect?.value ?? ""
         const visibleAnime = allAnime.filter((anime) => {
@@ -109,6 +126,7 @@ if (app) {
                 throw new Error(`Anime request failed: ${response.status}`)
             }
             allAnime = await response.json()
+            fillGenres()
             renderAnime(animeGrid)
         } catch (error) {
             console.error(error)
