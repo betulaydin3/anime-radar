@@ -5,20 +5,20 @@ const PORT = 3000
 
 const server = createServer(async (req, res) => {
 
-    console.log(req.method, req.url)
-
     const url = new URL(req.url ?? "/", "http://localhost")
+    
+    console.log(req.method, url.pathname)
 
     res.setHeader('Content-Type', 'application/json')
 
-    if (req.method === 'GET' && req.url === '/api/health') {
+    if (req.method === 'GET' && url.pathname === '/api/health') {
         res.statusCode = 200
         res.end(JSON.stringify({
             status: "ok"
         }))
 
     }
-    else if (req.method === "GET" && req.url === '/api/anime/popular') {
+    else if (req.method === "GET" && url.pathname === '/api/anime/popular') {
         try {
             const popularAnime = await getPopularAnime()
             res.statusCode = 200
