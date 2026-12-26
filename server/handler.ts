@@ -1,0 +1,117 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import {
+    getPopularAnime,
+    searchAnime,
+    MalError
+} from './services/malService.ts'
+
+// This function handles incoming HTTP requests.
+// It can be reused by both our local server and Vercel.
+export async function handler(
+    req: IncomingMessage,
+    res: ServerResponse
+): Promise<void> {
+
+    // Convert the request URL into a URL object.
+    // This allows us to access the pathname and query parameters separately.
+    const url = new URL(req.url ?? "/", "http://localhost")
+
+    console.log(req.method, url.pathname)
+
+    // Tell the client that our responses contain JSON data.
+    res.setHeader('Content-Type', 'application/json')
+
+    // Health endpoint: check if the backend is available.
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+        res.statusCode = 200
+
+        res.end(JSON.stringify({
+            status: "ok"
+        }))
+    }
+
+    // Popular anime endpoint: retrieve popular anime from MyAnimeList.
+    else if (
+        req.method === 'GET' &&
+        url.pathname === '/api/anime/popular'
+    ) {
+        try {
+            const popularAnime = await getPopularAnime()
+
+            res.statusCode = 200
+            res.end(JSON.stringify(popularAnime))
+
+        } catch (error) {
+            console.error(error)
+
+            // MyAnimeList may limit how many requests we can make.
+            if (error instanceof MalError && error.status === 429) {
+                res.statusCode = 429
+
+                res.end(JSON.stringify({
+                    error: "Too many requests"
+                }))
+            } else {
+                // Return a generic error without exposing internal details.
+                res.statusCode = 500
+
+                res.end(JSON.stringify({
+                    error: "Could not load popular anime"
+                }))
+            }
+        }
+    }
+
+    // Search endpoint: retrieve anime matching the user's search query.
+    else if (
+        req.method === 'GET' &&
+        url.pathname === '/api/anime/search'
+    ) {
+
+        // Example: /api/anime/search?q=naruto
+        // The value of query will be "naruto".
+        const query = url.searchParams.get("q")
+
+        // Reject requests that do not contain a search query.
+        if (!query) {
+            res.statusCode = 400
+
+            res.end(JSON.stringify({
+                error: "Missing search query"
+            }))
+        } else {
+            try {
+                const searchedAnime = await searchAnime(query)
+
+                res.statusCode = 200
+                res.end(JSON.stringify(searchedAnime))
+
+            } catch (error) {
+                console.error(error)
+
+                if (error instanceof MalError && error.status === 429) {
+                    res.statusCode = 429
+
+                    res.end(JSON.stringify({
+                        error: "Too many requests"
+                    }))
+                } else {
+                    res.statusCode = 500
+
+                    res.end(JSON.stringify({
+                        error: "Could not load anime"
+                    }))
+                }
+            }
+        }
+    }
+
+    // Return a 404 response if the requested endpoint does not exist.
+    else {
+        res.statusCode = 404
+
+        res.end(JSON.stringify({
+            error: "Not Found"
+        }))
+    }
+}
