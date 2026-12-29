@@ -18,6 +18,11 @@ export function createLogin() {
     url.searchParams.set("state", state)
     url.searchParams.set("code_challenge", verifier)
 
-
     return { url: url.toString(), state, verifier }
 }
+
+export function readCookie(header: string | undefined, name: string) {
+        const cookies = (header ?? "").split("; ")
+        const match = cookies.find((cookie) => cookie.startsWith(`${name}=`))
+        return match?.slice(name.length +1)
+    }

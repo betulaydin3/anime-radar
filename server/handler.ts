@@ -1,6 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createLogin } from './services/malAuth.ts'
-
+import { createLogin, readCookie } from './services/malAuth.ts'
 import {
     getPopularAnime,
     searchAnime,
@@ -122,6 +121,19 @@ export async function handler(
             console.error(error)
             res.statusCode = 500
             res.end(JSON.stringify({ error: "Could not start login" }))
+        }
+    }
+    else if (req.method === "GET" && url.pathname === `/api/auth/callback`) {
+        const code = url.searchParams.get("code")
+        const state = url.searchParams.get("state")
+        const savedState = readCookie(req.headers.cookie, "mal_state")
+        const verifier = readCookie(req.headers.cookie, "mal_verifier")
+
+        if (!code || !state || !verifier || state !== savedState) {
+            res.statusCode = 400
+            res.end(JSON.stringify({ error: "Invalid login" }))
+        } else {
+            res.end(JSON.stringify({ message: "Login check passed" }))
         }
     }
 
