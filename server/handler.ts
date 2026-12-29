@@ -1,4 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createLogin } from './services/malAuth.ts'
+
 import {
     getPopularAnime,
     searchAnime,
@@ -103,6 +105,23 @@ export async function handler(
                     }))
                 }
             }
+        }
+    }
+    else if (req.method === "GET" && url.pathname === "/api/auth/login") {
+        try {
+            const login = createLogin()
+            const options = "HttpOnly; SameSite=Lax; Path=/api/auth; Max-Age=600"
+            res.setHeader("Set-Cookie", [
+                `mal_state=${login.state}; ${options}`,
+                `mal_verifier=${login.verifier}; ${options}`
+            ])
+            res.statusCode = 302
+            res.setHeader("Location", login.url)
+            res.end()
+        } catch (error) {
+            console.error(error)
+            res.statusCode = 500
+            res.end(JSON.stringify({ error: "Could not start login" }))
         }
     }
 
