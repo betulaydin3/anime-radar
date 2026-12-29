@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createLogin, readCookie } from './services/malAuth.ts'
+import { createLogin, readCookie, getToken } from './services/malAuth.ts'
 import {
     getPopularAnime,
     searchAnime,
@@ -133,7 +133,14 @@ export async function handler(
             res.statusCode = 400
             res.end(JSON.stringify({ error: "Invalid login" }))
         } else {
-            res.end(JSON.stringify({ message: "Login check passed" }))
+            try {
+                await getToken(code, verifier)
+                res.end(JSON.stringify({ message: "Connected to MAL" }))
+            } catch (error) {
+                console.error(error)
+                res.statusCode = 502
+                res.end(JSON.stringify({ error: "Could not connect to MAL" }))
+            }
         }
     }
 

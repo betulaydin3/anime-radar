@@ -1,5 +1,4 @@
 import { randomBytes } from "node:crypto";
-
 export function createLogin() {
     const clientId = process.env.MAL_CLIENT_ID
     const redirectUri = process.env.MAL_REDIRECT_URI
@@ -22,7 +21,38 @@ export function createLogin() {
 }
 
 export function readCookie(header: string | undefined, name: string) {
-        const cookies = (header ?? "").split("; ")
-        const match = cookies.find((cookie) => cookie.startsWith(`${name}=`))
-        return match?.slice(name.length +1)
+    const cookies = (header ?? "").split("; ")
+    const match = cookies.find((cookie) => cookie.startsWith(`${name}=`))
+    return match?.slice(name.length + 1)
+}
+
+export async function getToken(code: string, verifier: string) {
+    const clientId = process.env.MAL_CLIENT_ID
+    const redirectUri = process.env.MAL_REDIRECT_URI
+    const clientSecret = process.env.MAL_CLIENT_SECRET
+
+    if (!clientId || !redirectUri) {
+        throw new Error("Missing MAL login settings")
     }
+
+    const body = new URLSearchParams()
+    body.set("grant_type", "authorization_code")
+    body.set("client_id", clientId)
+    body.set("redirect_uri", redirectUri)
+    body.set("code", code)
+    body.set("code_verifier", verifier)
+
+    if (clientSecret) {
+        body.set("client_secret", clientSecret)
+    }
+    const response = await fetch("https://myanimelist.net/v1/oauth2/token",
+        {
+            method: "POST",
+            body
+        })
+
+        if (!response.ok) {
+            throw new Error(`MAL token request failed: ${response.status}`)
+        }
+        return response.json()
+}
