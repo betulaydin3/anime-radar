@@ -75,3 +75,31 @@ export async function getToken(code: string, verifier: string) {
         }
         return (await response.json()) as MalToken
 }
+
+export async function renewToken(refreshToken: string) {
+    const clientId = process.env.MAL_CLIENT_ID
+    const clientSecret = process.env.MAL_CLIENT_SECRET
+
+    if (!clientId) {
+        throw new Error("Missing MAL login settings")
+    }
+    const body = new URLSearchParams()
+    body.set("client_id", clientId)
+    body.set("grant_type", "refresh_token")
+    body.set("refresh_token", refreshToken)
+
+    if (clientSecret) {
+        body.set("client_secret", clientSecret)
+    }
+
+    const response = await fetch("https://myanimelist.net/v1/oauth2/token",
+        {
+            method: "POST",
+            body
+        })
+
+        if (!response.ok) {
+            throw new Error(`MAL token request failed: ${response.status}`)
+        }
+        return (await response.json()) as MalToken
+}

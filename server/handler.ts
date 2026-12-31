@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createLogin, readCookie, getToken, createTokenCookies } from './services/malAuth.ts'
+import { createLogin, readCookie, getToken, createTokenCookies, renewToken } from './services/malAuth.ts'
 import {
     getPopularAnime,
     searchAnime,
@@ -8,6 +8,23 @@ import {
 
 // This function handles incoming HTTP requests.
 // It can be reused by both our local server and Vercel.
+
+async function getAccesToken(req: IncomingMessage, res: ServerResponse) {
+    const accesToken = readCookie(req.headers.cookie, "mal_access")
+    if (accesToken) return accesToken
+
+    const refreshToken = readCookie(req.headers.cookie, "mal_refresh")
+    if (!refreshToken) return undefined
+    try {
+        const token = await renewToken(refreshToken)
+        res.setHeader("Set-Cookie", createTokenCookies(token))
+        return token.access_token
+    } catch (error) {
+        console.error(error)
+        return undefined
+    }
+}
+
 export async function handler(
     req: IncomingMessage,
     res: ServerResponse
@@ -134,7 +151,7 @@ export async function handler(
             res.end(JSON.stringify({ error: "Invalid login" }))
         } else {
             try {
-                const token = await getToken (code,verifier)
+                const token = await getToken(code, verifier)
                 res.setHeader("Set-Cookie", createTokenCookies(token))
                 res.statusCode = 302
                 res.setHeader("Location", "/")
@@ -147,7 +164,7 @@ export async function handler(
         }
     }
     else if (req.method === "GET" && url.pathname === "/api/auth/status") {
-        const accesToken = readCookie(req.headers.cookie, "mal_access")
+        const accesToken = await getAccesToken(req, res)
         res.end(JSON.stringify({ connected: Boolean(accesToken) }))
     }
 
