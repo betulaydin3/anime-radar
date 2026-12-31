@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createLogin, readCookie, getToken } from './services/malAuth.ts'
+import { createLogin, readCookie, getToken, createTokenCookies } from './services/malAuth.ts'
 import {
     getPopularAnime,
     searchAnime,
@@ -134,14 +134,21 @@ export async function handler(
             res.end(JSON.stringify({ error: "Invalid login" }))
         } else {
             try {
-                await getToken(code, verifier)
-                res.end(JSON.stringify({ message: "Connected to MAL" }))
+                const token = await getToken (code,verifier)
+                res.setHeader("Set-Cookie", createTokenCookies(token))
+                res.statusCode = 302
+                res.setHeader("Location", "/")
+                res.end()
             } catch (error) {
                 console.error(error)
                 res.statusCode = 502
                 res.end(JSON.stringify({ error: "Could not connect to MAL" }))
             }
         }
+    }
+    else if (req.method === "GET" && url.pathname === "/api/auth/status") {
+        const accesToken = readCookie(req.headers.cookie, "mal_access")
+        res.end(JSON.stringify({ connected: Boolean(accesToken) }))
     }
 
     // Return a 404 response if the requested endpoint does not exist.
