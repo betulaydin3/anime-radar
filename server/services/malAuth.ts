@@ -40,8 +40,15 @@ export function createTokenCookies(token: MalToken) {
     return [
         `mal_access=${token.access_token}; ${options}; Max-Age=${token.expires_in}`,
         `mal_refresh=${token.refresh_token}; ${options}; Max-Age=${month}`,
-        "mal_state=; PAth=/api/auth; Max-Age=0",
+        "mal_state=; Path=/api/auth; Max-Age=0",
         "mal_verifier=; Path=/api/auth; Max-age=0"
+    ]
+}
+
+export function clearTokenCookies() {
+    return [
+        `mal_access=; Path=/api; Max-Age=0`,
+        `mal_refresh=; Path=/api; Max-Age=0`
     ]
 }
 

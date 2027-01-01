@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { createLogin, readCookie, getToken, createTokenCookies, renewToken } from './services/malAuth.ts'
+import { createLogin, readCookie, getToken, createTokenCookies, renewToken, clearTokenCookies } from './services/malAuth.ts'
 import {
     getPopularAnime,
     searchAnime,
@@ -166,6 +166,10 @@ export async function handler(
     else if (req.method === "GET" && url.pathname === "/api/auth/status") {
         const accesToken = await getAccesToken(req, res)
         res.end(JSON.stringify({ connected: Boolean(accesToken) }))
+    }
+    else if (req.method === "POST" && url.pathname === "/api/auth/logout") {
+        res.setHeader("Set-Cookie", clearTokenCookies())
+        res.end(JSON.stringify({ connected: false }))
     }
 
     // Return a 404 response if the requested endpoint does not exist.
